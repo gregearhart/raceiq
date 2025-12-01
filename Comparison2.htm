@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Swim Race Analysis – Toggle Views (Two Swimmers)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Roboto per Swimcloud style guide -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* Brand */
+      --sc-primary: #004374;
+      --sc-secondary: #00ADEF;
+      --sc-info: #1565c0;
+
+      /* Grays (from style guide) */
+      --sc-gray-5: #fafafa;
+      --sc-gray-10: #f5f5f5;
+      --sc-gray-20: #eeeeee;
+      --sc-gray-30: #e0e0e0;
+      --sc-gray-40: #bdbdbd;
+      --sc-gray-60: #757575;
+      --sc-gray-70: #616161;
+      --sc-gray-90: #212121;
+
+      /* State colors (optional if you highlight later) */
+      --sc-success: #2e7d32;
+      --sc-warning: #e65100;
+      --sc-danger: #d32f2f;
+
+      --sc-text-main: var(--sc-gray-90);
+      --sc-text-muted: var(--sc-gray-70);
+      --sc-text-light-muted: var(--sc-gray-60);
+      --sc-bg-page: var(--sc-gray-10);
+      --sc-bg-card: #ffffff;
+      --sc-border-subtle: var(--sc-gray-30);
+
+      --sc-toggle-bg: #ffffff;
+      --sc-toggle-border: var(--sc-gray-30);
+      --sc-toggle-active-bg: var(--sc-primary);
+      --sc-toggle-active-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 30px 0;
+      background: var(--sc-bg-page);
+      color: var(--sc-text-main);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 10px;
+    }
+
+    .main-card {
+      background-color: var(--sc-bg-card);
+      border-radius: 8px;
+      box-shadow:
+        rgba(0, 0, 0, 0.14) 0 2px 2px 0,
+        rgba(0, 0, 0, 0.2) 0 3px 1px -2px,
+        rgba(0, 0, 0, 0.12) 0 1px 5px 0;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 20px; /* between your H4/H5 sizes, scaled down for component use */
+      font-weight: 500;
+      margin: 0 0 4px;
+      color: var(--sc-primary);
+      letter-spacing: 0.01em;
+    }
+
+    p.subtitle {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--sc-text-muted);
+    }
+
+    /* Toggle buttons */
+
+    .view-toggle {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid var(--sc-toggle-border);
+      overflow: hidden;
+      background: var(--sc-toggle-bg);
+      margin-bottom: 16px;
+    }
+
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      padding: 6px 16px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--sc-text-muted);
+      min-width: 120px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+    }
+
+    .view-toggle button.active {
+      background: var(--sc-toggle-active-bg);
+      color: var(--sc-toggle-active-text);
+    }
+
+    .view-toggle button:focus {
+      outline: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Collapsible sections */
+
+    details {
+      margin-bottom: 8px;
+      border-radius: 4px;
+      border: 1px solid var(--sc-border-subtle);
+      background: var(--sc-gray-5);
+    }
+
+    details > summary {
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 500;
+      list-style: none;
+      background: #ffffff;
+      border-radius: 4px;
+      color: var(--sc-text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .section-body {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--sc-border-subtle);
+      background: var(--sc-gray-5);
+    }
+
+    /* Nested sections for metric view */
+
+    details.metric,
+    details.sub-section {
+      margin: 6px 0;
+      border-radius: 4px;
+      border: 1px solid var(--sc-border-subtle);
+      background: #ffffff;
+    }
+
+    details.metric > summary,
+    details.sub-section > summary {
+      background: #ffffff;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 4px;
+      color: var(--sc-text-muted);
+    }
+
+    .metric-body,
+    .sub-body {
+      padding: 6px 8px 8px;
+      border-top: 1px solid var(--sc-border-subtle);
+      background: var(--sc-gray-5);
+    }
+
+    /* Tables */
+
+    table.split-table,
+    table.metric-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.split-table th,
+    table.split-table td,
+    table.metric-table th,
+    table.metric-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--sc-gray-20);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    table.split-table th,
+    table.metric-table th {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      color: var(--sc-text-light-muted);
+    }
+
+    table.metric-table td:first-child {
+      font-weight: 500;
+      color: var(--sc-text-muted);
+    }
+
+    /* Distance summary row */
+
+    .distance-summary {
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 500;
+      list-style: none;
+      background: #ffffff;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--sc-text-muted);
+      font-size: 13px;
+    }
+
+    .distance-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .split-time {
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--sc-text-light-muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 20px 0;
+      }
+
+      .view-toggle {
+        width: 100%;
+      }
+
+      .view-toggle button {
+        flex: 1;
+      }
+
+      .distance-summary {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .split-time {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="main-card">
+      <h1>Race Analysis (Two Swimmers)</h1>
+      <p class="subtitle">
+        Toggle between viewing by metric (Underwater/Surface) and by distance (25/50/75/100) for Swimmer #1 vs Swimmer #2.
+      </p>
+
+      <div class="view-toggle" aria-label="Toggle analysis view">
+        <button id="btnMetric" class="active" type="button">View by Metric</button>
+        <button id="btnDistance" type="button">View by Distance</button>
+      </div>
+
+      <!-- VIEW 1: BY METRIC -->
+      <section id="viewMetric">
+        <!-- TIME (top-level collapsible) -->
+        <details open>
+          <summary>
+            <span>Time</span>
+          </summary>
+          <div class="section-body">
+            <table class="split-table">
+              <thead>
+                <tr>
+                  <th>Split</th>
+                  <th>Swimmer #1</th>
+                  <th>Swimmer #2</th>
+                  <th>Diff (S2–S1)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>25</td><td>13.41</td><td>14.41</td><td>1.00</td></tr>
+                <tr><td>50</td><td>15.42</td><td>15.02</td><td>-0.40</td></tr>
+                <tr><td>75</td><td>16.10</td><td>17.10</td><td>1.00</td></tr>
+                <tr><td>100</td><td>15.91</td><td>16.91</td><td>1.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <!-- UNDERWATER (top-level) -->
+        <details>
+          <summary>
+            <span>Underwater</span>
+          </summary>
+          <div class="section-body">
+            <!-- Kicks -->
+            <details class="metric">
+              <summary>Kicks</summary>
+              <div class="metric-body">
+                <table class="split-table">
+                  <thead>
+                    <tr>
+                      <th>Split</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>25</td><td>6</td><td>2</td><td>-4</td></tr>
+                    <tr><td>50</td><td>4</td><td>3</td><td>-1</td></tr>
+                    <tr><td>75</td><td>3</td><td>3</td><td>0</td></tr>
+                    <tr><td>100</td><td>2</td><td>3</td><td>1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <!-- Distance (meters) -->
+            <details class="metric">
+              <summary>Distance (meters)</summary>
+              <div class="metric-body">
+                <table class="split-table">
+                  <thead>
+                    <tr>
+                      <th>Split</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>25</td><td>8.64</td><td>6.50</td><td>-2.14</td></tr>
+                    <tr><td>50</td><td>7.24</td><td>5.40</td><td>-1.84</td></tr>
+                    <tr><td>75</td><td>7.37</td><td>4.30</td><td>-3.07</td></tr>
+                    <tr><td>100</td><td>6.10</td><td>4.00</td><td>-2.10</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <!-- Time (seconds) -->
+            <details class="metric">
+              <summary>Time (seconds)</summary>
+              <div class="metric-body">
+                <table class="split-table">
+                  <thead>
+                    <tr>
+                      <th>Split</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>25</td><td>3.88</td><td>4.50</td><td>0.62</td></tr>
+                    <tr><td>50</td><td>3.84</td><td>5.60</td><td>1.76</td></tr>
+                    <tr><td>75</td><td>3.82</td><td>6.60</td><td>2.78</td></tr>
+                    <tr><td>100</td><td>3.55</td><td>7.80</td><td>4.25</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <!-- Velocity (meters/seconds) -->
+            <details class="metric">
+              <summary>Velocity (meters/seconds)</summary>
+              <div class="metric-body">
+                <table class="split-table">
+                  <thead>
+                    <tr>
+                      <th>Split</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>25</td><td>2.23</td><td>1.44</td><td>-0.78</td></tr>
+                    <tr><td>50</td><td>1.89</td><td>0.96</td><td>-0.92</td></tr>
+                    <tr><td>75</td><td>1.93</td><td>0.65</td><td>-1.28</td></tr>
+                    <tr><td>100</td><td>1.72</td><td>0.51</td><td>-1.21</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- SURFACE (top-level) -->
+        <details>
+          <summary>
+            <span>Surface</span>
+          </summary>
+          <div class="section-body">
+            <!-- Strokes -->
+            <details class="metric">
+              <summary>Strokes</summary>
+              <div class="metric-body">
+                <table class="split-table">
+                  <thead>
+                    <tr>
+                      <th>Split</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>25</td><td>6</td><td>11</td><td>5</td></tr>
+                    <tr><td>50</td><td>7</td><td>14</td><td>7</td></tr>
+                    <tr><td>75</td><td>8</td><td>15</td><td>7</td></tr>
+                    <tr><td>100</td><td>9</td><td>16</td><td>7</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <!-- Stroke Rate (sec/Stroke) -->
+            <details class="metric">
+              <summary>Stroke Rate (sec/Stroke)</summary>
+              <div class="metric-body">
+                <table class="split-table">
+                  <thead>
+                    <tr>
+                      <th>Split</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>25</td><td>0.63</td><td>1.11</td><td>0.48</td></tr>
+                    <tr><td>50</td><td>0.60</td><td>1.49</td><td>0.88</td></tr>
+                    <tr><td>75</td><td>0.65</td><td>1.43</td><td>0.78</td></tr>
+                    <tr><td>100</td><td>0.73</td><td>1.76</td><td>1.03</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <!-- DPS (meters/Stroke) -->
+            <details class="metric">
+              <summary>DPS (meters/Stroke)</summary>
+              <div class="metric-body">
+                <table class="split-table">
+                  <thead>
+                    <tr>
+                      <th>Split</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>25</td><td>2.73</td><td>1.68</td><td>-1.04</td></tr>
+                    <tr><td>50</td><td>2.54</td><td>1.40</td><td>-1.14</td></tr>
+                    <tr><td>75</td><td>2.20</td><td>1.38</td><td>-0.82</td></tr>
+                    <tr><td>100</td><td>2.10</td><td>1.31</td><td>-0.79</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <!-- Velocity (meters/sec) -->
+            <details class="metric">
+              <summary>Velocity (meters/seconds)</summary>
+              <div class="metric-body">
+                <table class="split-table">
+                  <thead>
+                    <tr>
+                      <th>Split</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>25</td><td>1.72</td><td>1.87</td><td>0.15</td></tr>
+                    <tr><td>50</td><td>1.53</td><td>2.08</td><td>0.55</td></tr>
+                    <tr><td>75</td><td>1.44</td><td>1.97</td><td>0.54</td></tr>
+                    <tr><td>100</td><td>1.53</td><td>2.31</td><td>0.78</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </details>
+      </section>
+
+      <!-- VIEW 2: BY DISTANCE -->
+      <section id="viewDistance" class="hidden">
+        <!-- 25m -->
+        <details class="distance-block">
+          <summary class="distance-summary">
+            <span>25</span>
+            <span class="split-time">S1: 13.41 &nbsp;|&nbsp; S2: 14.41</span>
+          </summary>
+          <div class="section-body">
+            <!-- Underwater -->
+            <details class="sub-section">
+              <summary>Underwater</summary>
+              <div class="sub-body">
+                <table class="metric-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Kicks</td><td>6</td><td>2</td><td>-4</td></tr>
+                    <tr><td>Distance (meters)</td><td>8.64</td><td>6.50</td><td>-2.14</td></tr>
+                    <tr><td>Time (seconds)</td><td>3.88</td><td>4.50</td><td>0.62</td></tr>
+                    <tr><td>Velocity (meters/seconds)</td><td>2.23</td><td>1.44</td><td>-0.78</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <!-- Surface -->
+            <details class="sub-section">
+              <summary>Surface</summary>
+              <div class="sub-body">
+                <table class="metric-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Strokes</td><td>6</td><td>11</td><td>5</td></tr>
+                    <tr><td>Stroke Rate (sec/Stroke)</td><td>0.63</td><td>1.11</td><td>0.48</td></tr>
+                    <tr><td>DPS (meters/Stroke)</td><td>2.73</td><td>1.68</td><td>-1.04</td></tr>
+                    <tr><td>Velocity (meters/sec)</td><td>1.72</td><td>1.87</td><td>0.15</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- 50m -->
+        <details class="distance-block">
+          <summary class="distance-summary">
+            <span>50</span>
+            <span class="split-time">S1: 15.42 (28.83) &nbsp;|&nbsp; S2: 15.02 (29.43)</span>
+          </summary>
+          <div class="section-body">
+            <!-- Underwater -->
+            <details class="sub-section">
+              <summary>Underwater</summary>
+              <div class="sub-body">
+                <table class="metric-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Kicks</td><td>4</td><td>3</td><td>-1</td></tr>
+                    <tr><td>Distance (meters)</td><td>7.24</td><td>5.40</td><td>-1.84</td></tr>
+                    <tr><td>Time (seconds)</td><td>3.84</td><td>5.60</td><td>1.76</td></tr>
+                    <tr><td>Velocity (meters/seconds)</td><td>1.89</td><td>0.96</td><td>-0.92</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <!-- Surface -->
+            <details class="sub-section">
+              <summary>Surface</summary>
+              <div class="sub-body">
+                <table class="metric-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Strokes</td><td>7</td><td>14</td><td>7</td></tr>
+                    <tr><td>Stroke Rate (sec/Stroke)</td><td>0.60</td><td>1.49</td><td>0.88</td></tr>
+                    <tr><td>DPS (meters/Stroke)</td><td>2.54</td><td>1.40</td><td>-1.14</td></tr>
+                    <tr><td>Velocity (meters/sec)</td><td>1.53</td><td>2.08</td><td>0.55</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- 75m -->
+        <details class="distance-block">
+          <summary class="distance-summary">
+            <span>75</span>
+            <span class="split-time">S1: 16.10 (44.93) &nbsp;|&nbsp; S2: 17.10 (46.53)</span>
+          </summary>
+          <div class="section-body">
+            <!-- Underwater -->
+            <details class="sub-section">
+              <summary>Underwater</summary>
+              <div class="sub-body">
+                <table class="metric-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Kicks</td><td>3</td><td>3</td><td>0</td></tr>
+                    <tr><td>Distance (meters)</td><td>7.37</td><td>4.30</td><td>-3.07</td></tr>
+                    <tr><td>Time (seconds)</td><td>3.82</td><td>6.60</td><td>2.78</td></tr>
+                    <tr><td>Velocity (meters/seconds)</td><td>1.93</td><td>0.65</td><td>-1.28</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <!-- Surface -->
+            <details class="sub-section">
+              <summary>Surface</summary>
+              <div class="sub-body">
+                <table class="metric-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Strokes</td><td>8</td><td>15</td><td>7</td></tr>
+                    <tr><td>Stroke Rate (sec/Stroke)</td><td>0.65</td><td>1.43</td><td>0.78</td></tr>
+                    <tr><td>DPS (meters/Stroke)</td><td>2.20</td><td>1.38</td><td>-0.82</td></tr>
+                    <tr><td>Velocity (meters/sec)</td><td>1.44</td><td>1.97</td><td>0.54</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- 100m -->
+        <details class="distance-block">
+          <summary class="distance-summary">
+            <span>100</span>
+            <span class="split-time">S1: 15.91 (1:00.84) &nbsp;|&nbsp; S2: 16.91 (1:03.44)</span>
+          </summary>
+          <div class="section-body">
+            <!-- Underwater -->
+            <details class="sub-section">
+              <summary>Underwater</summary>
+              <div class="sub-body">
+                <table class="metric-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Kicks</td><td>2</td><td>3</td><td>1</td></tr>
+                    <tr><td>Distance (meters)</td><td>6.10</td><td>4.00</td><td>-2.10</td></tr>
+                    <tr><td>Time (seconds)</td><td>3.55</td><td>7.80</td><td>4.25</td></tr>
+                    <tr><td>Velocity (meters/seconds)</td><td>1.72</td><td>0.51</td><td>-1.21</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <!-- Surface -->
+            <details class="sub-section">
+              <summary>Surface</summary>
+              <div class="sub-body">
+                <table class="metric-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th>Swimmer #1</th>
+                      <th>Swimmer #2</th>
+                      <th>Diff (S2–S1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Strokes</td><td>9</td><td>16</td><td>7</td></tr>
+                    <tr><td>Stroke Rate (sec/Stroke)</td><td>0.73</td><td>1.76</td><td>1.03</td></tr>
+                    <tr><td>DPS (meters/Stroke)</td><td>2.10</td><td>1.31</td><td>-0.79</td></tr>
+                    <tr><td>Velocity (meters/sec)</td><td>1.53</td><td>2.31</td><td>0.78</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var btnMetric = document.getElementById('btnMetric');
+      var btnDistance = document.getElementById('btnDistance');
+      var viewMetric = document.getElementById('viewMetric');
+      var viewDistance = document.getElementById('viewDistance');
+
+      btnMetric.addEventListener('click', function () {
+        btnMetric.classList.add('active');
+        btnDistance.classList.remove('active');
+        viewMetric.classList.remove('hidden');
+        viewDistance.classList.add('hidden');
+      });
+
+      btnDistance.addEventListener('click', function () {
+        btnDistance.classList.add('active');
+        btnMetric.classList.remove('active');
+        viewDistance.classList.remove('hidden');
+        viewMetric.classList.add('hidden');
+      });
+
+      // Auto-open Underwater + Surface when a distance split is opened
+      var distanceBlocks = document.querySelectorAll('#viewDistance details.distance-block');
+
+      distanceBlocks.forEach(function (block) {
+        block.addEventListener('toggle', function () {
+          var subsections = block.querySelectorAll('details.sub-section');
+          if (block.open) {
+            subsections.forEach(function (sub) {
+              sub.open = true;
+            });
+          } else {
+            subsections.forEach(function (sub) {
+              sub.open = false;
+            });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
